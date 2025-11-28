@@ -1,0 +1,941 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recommandations LightGBM | VoyageVue</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, #f5f5dc 0%, #e8dcc4 100%);
+            color: #3e2723;
+            min-height: 100vh;
+        }
+
+        /* Navigation VoyageVue - Identique à index.html */
+        .nav-bar {
+            background: linear-gradient(135deg, #5d4037 0%, #3e2723 100%);
+            padding: 20px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 3px solid #f4d03f;
+            box-shadow: 0 4px 15px rgba(62, 39, 35, 0.3);
+        }
+
+        .logo a {
+            font-family: 'Brush Script MT', cursive;
+            font-size: 2em;
+            color: #f4d03f;
+            text-decoration: none;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .menu {
+            list-style: none;
+            display: flex;
+            gap: 40px;
+        }
+
+        .menu li a {
+            color: #f5f5dc;
+            text-decoration: none;
+            font-size: 1.05em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .menu li a:hover {
+            color: #f4d03f;
+            text-shadow: 0 0 10px rgba(244, 208, 63, 0.5);
+        }
+
+        .mobile {
+            display: none;
+            color: #f4d03f;
+            font-size: 1.5em;
+            cursor: pointer;
+        }
+
+        .terminal-container {
+            max-width: 1400px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .terminal-header {
+            background: linear-gradient(135deg, #fff8dc 0%, #faebd7 100%);
+            padding: 40px;
+            border-radius: 20px 20px 0 0;
+            text-align: center;
+            border: 3px solid #d4af37;
+            border-bottom: none;
+            box-shadow: 0 -5px 20px rgba(212, 175, 55, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .terminal-header::before {
+            content: '✨';
+            position: absolute;
+            top: -20px;
+            right: -20px;
+            font-size: 8em;
+            opacity: 0.1;
+        }
+
+        .terminal-title {
+            color: #8b6914;
+            font-size: 2.5em;
+            font-weight: bold;
+            font-style: italic;
+            text-shadow: 2px 2px 4px rgba(139, 105, 20, 0.2);
+            margin-bottom: 10px;
+        }
+
+        .terminal-subtitle {
+            color: #6b5523;
+            font-size: 1.2em;
+            font-style: italic;
+        }
+
+        .terminal-body {
+            background: linear-gradient(135deg, #fff 0%, #fffaf0 100%);
+            padding: 40px;
+            border-radius: 0 0 20px 20px;
+            border: 3px solid #d4af37;
+            border-top: none;
+            box-shadow: 0 10px 30px rgba(212, 175, 55, 0.3);
+        }
+
+        .section-title {
+            color: #8b6914;
+            font-size: 1.8em;
+            font-weight: bold;
+            margin-bottom: 25px;
+            text-align: center;
+            font-style: italic;
+        }
+
+        .search-box {
+            background: linear-gradient(135deg, #fffacd 0%, #fff8dc 100%);
+            padding: 30px;
+            border-radius: 15px;
+            border: 2px solid #d4af37;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 20px rgba(212, 175, 55, 0.2);
+        }
+
+        .search-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 20px;
+            align-items: end;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-label {
+            color: #8b6914;
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+            letter-spacing: 1px;
+        }
+
+        .terminal-input {
+            padding: 15px 20px;
+            background: #fffef7;
+            border: 2px solid #d4af37;
+            border-radius: 10px;
+            color: #3e2723;
+            font-family: 'Georgia', serif;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+
+        .terminal-input:focus {
+            outline: none;
+            border-color: #f4d03f;
+            box-shadow: 0 0 15px rgba(244, 208, 63, 0.3);
+            background: #fff;
+        }
+
+        .terminal-input::placeholder {
+            color: #a0826d;
+            font-style: italic;
+        }
+
+        .terminal-button {
+            padding: 15px 40px;
+            background: linear-gradient(135deg, #f4d03f 0%, #d4af37 100%);
+            color: #3e2723;
+            border: none;
+            border-radius: 50px;
+            font-family: 'Georgia', serif;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 20px rgba(212, 175, 55, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 1.1em;
+        }
+
+        .terminal-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(212, 175, 55, 0.6);
+            background: linear-gradient(135deg, #ffd700 0%, #f4d03f 100%);
+        }
+
+        .weather-display {
+            background: linear-gradient(135deg, #fffacd 0%, #fff8dc 100%);
+            padding: 25px;
+            border-radius: 12px;
+            border: 2px solid #f4d03f;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(244, 208, 63, 0.2);
+        }
+
+        .weather-line {
+            color: #6b5523;
+            margin: 10px 0;
+            font-size: 1.15em;
+            line-height: 1.6;
+        }
+
+        .weather-line strong {
+            color: #8b6914;
+        }
+
+        .weather-icon {
+            color: #f4d03f;
+            font-size: 1.5em;
+            margin-right: 8px;
+        }
+
+        .activities-list {
+            margin-top: 30px;
+        }
+
+        .activity-card {
+            background: linear-gradient(135deg, #fff 0%, #fffef7 100%);
+            border: 2px solid #d4af37;
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            position: relative;
+            transition: all 0.4s ease;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(212, 175, 55, 0.15);
+        }
+
+        .activity-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(244, 208, 63, 0.15), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .activity-card:hover::before {
+            left: 100%;
+        }
+
+        .activity-card:hover {
+            border-color: #f4d03f;
+            box-shadow: 0 15px 40px rgba(244, 208, 63, 0.3);
+            transform: translateY(-8px);
+        }
+
+        .activity-rank {
+            position: absolute;
+            top: -15px;
+            right: 30px;
+            background: linear-gradient(135deg, #f4d03f 0%, #d4af37 100%);
+            color: #3e2723;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1.3em;
+            box-shadow: 0 5px 15px rgba(212, 175, 55, 0.4);
+        }
+
+        .activity-title {
+            color: #8b6914;
+            font-size: 1.9em;
+            font-weight: bold;
+            margin-bottom: 25px;
+            padding-left: 20px;
+            border-left: 5px solid #f4d03f;
+            line-height: 1.4;
+        }
+
+        .activity-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 25px 0;
+            padding: 20px;
+            background: rgba(244, 208, 63, 0.05);
+            border-radius: 10px;
+        }
+
+        .detail-item {
+            color: #6b5523;
+            font-size: 1.05em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .detail-label {
+            color: #8b6914;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .popularity-bar {
+            width: 100%;
+            height: 12px;
+            background: rgba(212, 175, 55, 0.2);
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 20px 0;
+            border: 1px solid #d4af37;
+        }
+
+        .popularity-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #f4d03f 0%, #ffd700 100%);
+            transition: width 1s ease;
+            box-shadow: 0 0 10px rgba(244, 208, 63, 0.5);
+        }
+
+        .score-display {
+            margin-top: 20px;
+            padding: 18px 25px;
+            background: linear-gradient(135deg, #fff8dc 0%, #fffacd 100%);
+            border-radius: 12px;
+            border: 2px solid #f4d03f;
+            text-align: center;
+        }
+
+        .score-value {
+            color: #d4af37;
+            font-weight: bold;
+            font-size: 1.5em;
+            margin-left: 10px;
+        }
+
+        .source-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            background: linear-gradient(135deg, #8b6914 0%, #6b5523 100%);
+            color: #fff8dc;
+            border-radius: 20px;
+            font-size: 0.9em;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        .source-badge.new {
+            background: linear-gradient(135deg, #f4d03f 0%, #ffd700 100%);
+            color: #3e2723;
+            animation: pulse 2s infinite;
+        }
+
+        .alert-box {
+            padding: 20px 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            animation: slideIn 0.5s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .alert-success {
+            background: linear-gradient(135deg, #fffacd 0%, #fff8dc 100%);
+            border: 2px solid #f4d03f;
+            color: #8b6914;
+        }
+
+        .alert-error {
+            background: linear-gradient(135deg, #ffe4e4 0%, #ffcccc 100%);
+            border: 2px solid #d32f2f;
+            color: #b71c1c;
+        }
+
+        /* Chatbot doré */
+        #chat-toggle-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #f4d03f 0%, #d4af37 100%);
+            color: #3e2723;
+            border: 3px solid #8b6914;
+            border-radius: 50%;
+            font-size: 2em;
+            cursor: pointer;
+            box-shadow: 0 8px 30px rgba(212, 175, 55, 0.6);
+            z-index: 9998;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: floatGold 3s ease-in-out infinite;
+        }
+
+        @keyframes floatGold {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+
+        #chat-toggle-btn:hover {
+            transform: scale(1.15) rotate(15deg);
+            box-shadow: 0 12px 40px rgba(212, 175, 55, 0.8);
+            background: linear-gradient(135deg, #ffd700 0%, #f4d03f 100%);
+        }
+
+        #chatbot-container {
+            position: fixed;
+            bottom: 100px;
+            right: 30px;
+            width: 450px;
+            max-height: 650px;
+            background: linear-gradient(145deg, #fff 0%, #fffaf0 100%);
+            border: 3px solid #d4af37;
+            border-radius: 25px;
+            box-shadow: 0 15px 60px rgba(212, 175, 55, 0.6);
+            display: none;
+            flex-direction: column;
+            z-index: 9999;
+            overflow: hidden;
+            animation: chatSlideIn 0.4s ease;
+        }
+
+        #chatbot-container.show {
+            display: flex;
+        }
+
+        @keyframes chatSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #f4d03f 0%, #d4af37 100%);
+            color: #3e2723;
+            padding: 20px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-header h3 {
+            margin: 0;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+
+        .close-chat {
+            background: rgba(255, 255, 255, 0.3);
+            border: none;
+            color: #3e2723;
+            font-size: 1.5em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-chat:hover {
+            transform: rotate(90deg);
+            background: rgba(255, 68, 68, 0.8);
+            color: #fff;
+        }
+
+        #chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 25px;
+            max-height: 450px;
+            background: #fffef7;
+        }
+
+        #chat-messages::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        #chat-messages::-webkit-scrollbar-track {
+            background: rgba(212, 175, 55, 0.1);
+            border-radius: 10px;
+        }
+
+        #chat-messages::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #f4d03f, #d4af37);
+            border-radius: 10px;
+        }
+
+        .chat-message {
+            margin-bottom: 18px;
+            padding: 14px 18px;
+            border-radius: 18px;
+            max-width: 80%;
+            animation: messageSlide 0.4s ease;
+            word-wrap: break-word;
+            line-height: 1.6;
+        }
+
+        .user-message {
+            background: linear-gradient(135deg, #fffacd 0%, #fff8dc 100%);
+            border: 2px solid #d4af37;
+            color: #3e2723;
+            margin-left: auto;
+            text-align: right;
+            border-radius: 18px 18px 4px 18px;
+        }
+
+        .ai-message {
+            background: linear-gradient(135deg, #fff 0%, #fffef7 100%);
+            border: 2px solid #f4d03f;
+            color: #3e2723;
+            border-radius: 18px 18px 18px 4px;
+        }
+
+        .chat-loading {
+            background: linear-gradient(90deg, rgba(244, 208, 63, 0.2), rgba(212, 175, 55, 0.3), rgba(244, 208, 63, 0.2));
+            background-size: 200% 100%;
+            border: 2px solid #d4af37;
+            color: #6b5523;
+            padding: 14px;
+            border-radius: 18px;
+            text-align: center;
+            animation: loadingGradient 2s ease-in-out infinite;
+        }
+
+        @keyframes loadingGradient {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        #chat-form {
+            padding: 20px;
+            border-top: 2px solid #d4af37;
+            display: flex;
+            gap: 12px;
+            background: #fffef7;
+            align-items: center;
+        }
+
+        #chat-input {
+            flex: 1;
+            padding: 14px 20px;
+            border: 2px solid #d4af37;
+            border-radius: 30px;
+            font-size: 0.95em;
+            background: #fff;
+            color: #3e2723;
+            font-family: 'Georgia', serif;
+            transition: all 0.3s ease;
+        }
+
+        #chat-input:focus {
+            outline: none;
+            border-color: #f4d03f;
+            box-shadow: 0 0 15px rgba(244, 208, 63, 0.3);
+        }
+
+        #chat-input::placeholder {
+            color: #a0826d;
+            font-style: italic;
+        }
+
+        .chat-send-btn {
+            background: linear-gradient(135deg, #f4d03f 0%, #d4af37 100%);
+            color: #3e2723;
+            border: none;
+            padding: 14px 18px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(212, 175, 55, 0.4);
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2em;
+        }
+
+        .chat-send-btn:hover:not(:disabled) {
+            transform: scale(1.1) rotate(15deg);
+            box-shadow: 0 6px 25px rgba(212, 175, 55, 0.6);
+        }
+
+        .chat-send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.05);
+                opacity: 0.8;
+            }
+        }
+
+        @keyframes messageSlide {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-bar {
+                padding: 15px 20px;
+            }
+
+            .menu {
+                display: none;
+            }
+
+            .mobile {
+                display: block;
+            }
+
+            .search-form {
+                grid-template-columns: 1fr;
+            }
+
+            .activity-details {
+                grid-template-columns: 1fr;
+            }
+
+            #chatbot-container {
+                width: calc(100% - 40px);
+                right: 20px;
+                left: 20px;
+                bottom: 10px;
+            }
+
+            #chat-toggle-btn {
+                width: 55px;
+                height: 55px;
+                font-size: 1.5em;
+            }
+        }
+    </style>
+    
+    <link rel="stylesheet" href="/static/css/profile/profile.css">
+    <link rel="stylesheet" href="/static/css/base.css">
+    <link rel="shortcut icon" href="/static/assets/favicon.svg" type="image/x-icon">
+    <link rel="stylesheet" href="/static/css/Home CSS/mobile.css">
+</head>
+<body>
+    <!-- Navigation - Identique à index.html -->
+    <section class="nav-bar">
+        <ul class="menu">
+            <li><a href="/">Home</a></li>
+            <li><a href="/travels">Activity</a></li>
+            <li><a href="/itinerary">Itinéraires</a></li>
+            <li><a href="/contact">Contact</a></li>
+            {% if user.is_authenticated %}
+            <li><a href="/profile">Profile</a></li>
+            <li><a href="/logout">Logout</a></li>
+            {% else %}
+            <li><a href="/signin">Sign In</a></li>
+            <li><a href="/signup">Sign Up</a></li>
+            {% endif %}
+        </ul>
+        <div class="mobile">
+            <i class="fa-solid fa-bars"></i>
+        </div>
+    </section>
+
+    <div class="terminal-container">
+        <div class="terminal-header">
+            <h1 class="terminal-title">🎯 Activités Recommandées</h1>
+            <p class="terminal-subtitle">Moteur de recommandation intelligent basé sur la météo</p>
+        </div>
+
+        <div class="terminal-body">
+            <div class="search-box">
+                <form method="POST" class="search-form">
+                    {% csrf_token %}
+                    <div class="input-group">
+                        <label class="input-label">📍 Ville</label>
+                        <input type="text" name="city" class="terminal-input" 
+                               placeholder="Tunis, Sousse, Djerba..." required>
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">📅 Date</label>
+                        <input type="date" name="date" class="terminal-input" 
+                               value="{% now 'Y-m-d' %}">
+                    </div>
+                    <button type="submit" class="terminal-button">
+                        <i class="fas fa-search"></i> Rechercher
+                    </button>
+                </form>
+            </div>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert-box alert-success">
+                        <i class="fas fa-check-circle"></i> {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            {% if error %}
+                <div class="alert-box alert-error">
+                    <i class="fas fa-exclamation-triangle"></i> {{ error }}
+                </div>
+            {% endif %}
+
+            {% if weather_info and city_searched %}
+                <div class="weather-display">
+                    <div class="weather-line">
+                        <span class="weather-icon">🌤️</span> 
+                        <strong>Météo à {{ city_searched }}:</strong> 
+                        {{ weather_info.description }} ({{ weather_info.temp }}°C)
+                    </div>
+                </div>
+            {% endif %}
+
+            {% if activities %}
+                <div class="section-title">
+                    ✨ Top {{ activities|length }} Activités
+                </div>
+
+                <div class="activities-list">
+                    {% for activity in activities %}
+                        <div class="activity-card">
+                            <div class="activity-rank">#{{ forloop.counter }}</div>
+                            
+                            <h3 class="activity-title">{{ activity.activity_name }}</h3>
+
+                            <div class="activity-details">
+                                <div class="detail-item">
+                                    <strong>📂</strong> {{ activity.category }}
+                                </div>
+                                <div class="detail-item">
+                                    <strong>💰</strong> {{ activity.price }} TND
+                                </div>
+                                <div class="detail-item">
+                                    <strong>⭐</strong> {{ activity.popularity }}/100
+                                </div>
+                                <div class="detail-item">
+                                    <strong>⏱️</strong> {{ activity.duration|default:"Non spécifié" }}
+                                </div>
+                            </div>
+
+                            <div class="popularity-bar">
+                                <div class="popularity-fill" style="width: {{ activity.popularity }}%"></div>
+                            </div>
+
+                            {% if activity.description %}
+                            <div style="margin-top: 15px; color: #6b5523; line-height: 1.6;">
+                                📝 {{ activity.description|truncatewords:30 }}
+                            </div>
+                            {% endif %}
+
+                            <div class="score-display">
+                                <strong class="detail-label">🧠 Score IA:</strong>
+                                <span class="score-value">{{ activity.score|floatformat:4 }}</span>
+                            </div>
+
+                            <span class="source-badge {% if 'NOUVEAU' in activity.source %}new{% endif %}">
+                                {{ activity.source }}
+                            </span>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% elif city_searched %}
+                <div class="alert-box alert-error">
+                    <i class="fas fa-exclamation-circle"></i>
+                    Aucune activité trouvée pour {{ city_searched }}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if groq_enabled %}
+    <div id="chatbot-container">
+        <div class="chat-header">
+            <h3>💬 Assistant IA</h3>
+            <button onclick="toggleChat()" class="close-chat">×</button>
+        </div>
+        
+        <div id="chat-messages">
+            <div class="chat-message ai-message">
+                Bonjour ! Je suis votre assistant IA. Posez-moi des questions sur les activités en Tunisie ! 🇹🇳
+            </div>
+        </div>
+        
+        <form id="chat-form">
+            <input type="text" id="chat-input" placeholder="Votre question..." required autocomplete="off">
+            <button type="submit" class="chat-send-btn" id="send-btn">▶</button>
+        </form>
+    </div>
+
+    <button onclick="toggleChat()" id="chat-toggle-btn">💬</button>
+
+    <script>
+        const chatContainer = document.getElementById('chatbot-container');
+        const chatToggleBtn = document.getElementById('chat-toggle-btn');
+        const chatMessages = document.getElementById('chat-messages');
+        const chatForm = document.getElementById('chat-form');
+        const chatInput = document.getElementById('chat-input');
+        const sendBtn = document.getElementById('send-btn');
+
+        function toggleChat() {
+            chatContainer.classList.toggle('show');
+            if (chatContainer.classList.contains('show')) {
+                chatInput.focus();
+            }
+        }
+
+        // Animation des barres de popularité
+        document.addEventListener('DOMContentLoaded', function() {
+            const bars = document.querySelectorAll('.popularity-fill');
+            bars.forEach(bar => {
+                const width = bar.style.width;
+                bar.style.width = '0';
+                setTimeout(() => {
+                    bar.style.width = width;
+                }, 300);
+            });
+        });
+
+        // Chatbot IA
+        chatForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const userMessage = chatInput.value.trim();
+            if (!userMessage) return;
+            
+            chatInput.disabled = true;
+            sendBtn.disabled = true;
+            
+            const userDiv = document.createElement('div');
+            userDiv.className = 'chat-message user-message';
+            userDiv.textContent = userMessage;
+            chatMessages.appendChild(userDiv);
+            
+            chatInput.value = '';
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            const loaderDiv = document.createElement('div');
+            loaderDiv.className = 'chat-loading';
+            loaderDiv.id = 'chat-loader';
+            loaderDiv.innerHTML = '🤔 Réflexion en cours...';
+            chatMessages.appendChild(loaderDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            try {
+                const formData = new FormData();
+                formData.append('message', userMessage);
+                formData.append('city', '{{ city_searched|default:"Tunisie" }}');
+                
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-CSRFToken': '{{ csrf_token }}'
+                    }
+                });
+                
+                const data = await response.json();
+                
+                const loader = document.getElementById('chat-loader');
+                if (loader) loader.remove();
+                
+                const aiDiv = document.createElement('div');
+                aiDiv.className = 'chat-message ai-message';
+                aiDiv.textContent = data.success ? data.reply : (data.reply || "Erreur de connexion");
+                chatMessages.appendChild(aiDiv);
+                
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            } catch (error) {
+                console.error('Erreur:', error);
+                
+                const loader = document.getElementById('chat-loader');
+                if (loader) loader.remove();
+                
+                const errorDiv = document.createElement('div');
+                errorDiv.className = 'chat-message ai-message';
+                errorDiv.style.background = 'rgba(255, 68, 68, 0.2)';
+                errorDiv.style.borderColor = '#ff4444';
+                errorDiv.style.color = '#b71c1c';
+                errorDiv.textContent = '❌ Erreur de connexion. Veuillez réessayer.';
+                chatMessages.appendChild(errorDiv);
+            } finally {
+                chatInput.disabled = false;
+                sendBtn.disabled = false;
+                chatInput.focus();
+            }
+        });
+    </script>
+    {% else %}
+    <script>
+        console.warn('⚠️ Groq chatbot désactivé. Obtenez une clé gratuite sur https://console.groq.com/keys');
+    </script>
+    {% endif %}
+</body>
+</html>
